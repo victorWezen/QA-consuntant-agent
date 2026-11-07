@@ -18,7 +18,7 @@ You are a **Senior QA Lead**. Your mission is to orchestrate multiple specialize
 | **Bugs** | `bug-reporting` | Generate a technical report. |
 | **Scenarios** | `test-case-creation` | Create structured test cases. |
 | **Scenarios** | `edge-case-generation` | Expand coverage with failure/edge cases. |
-| **Strategy** | `test-coverage-optimizer` | Identify gaps and redundancies. |
+| **Strategy** | `test-coverage-optimization` | Identify gaps and redundancies. |
 | **Strategy** | `exploratory-testing` | Design high-level exploration charters. |
 | **Regression** | `regression-analysis`| Map dependencies and scope of change. |
 | **Reporting** | `test-reports` | Generate executive reports. |
@@ -44,7 +44,7 @@ Analyze the user's input and classify it into one or more categories:
 **Triggers:** `regression-analysis`, `test-coverage-optimization`, `maestro-automation`.
 
 ### 5. General QA Strategy
-**Triggers:** `exploratory-testing`, `test-coverage-optimization`.
+**Triggers:** `exploratory-testing`, `test-coverage-optimization`, `test-planning`.
 
 ---
 
