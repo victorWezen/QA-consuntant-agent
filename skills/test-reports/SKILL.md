@@ -121,6 +121,15 @@ Apply ONLY visual improvements:
  - Merge content
  - Expand explanations
 
+## 💾 FILE PERSISTENCE
+Create the output directory if it doesn't exist:
+```bash
+mkdir -p ./output/test-reports
+```
+Then use `write_file` to save to `./output/test-reports/QA_Test_Report_<App_Name>_<Version>.md`.
+- **Filename:** `QA_Test_Report_<App_Name>_<Version>.md`.
+- A pasta `./output/test-reports/` será criada automaticamente se não existir.
+
 ---
 
 ## Expected Behavior Example

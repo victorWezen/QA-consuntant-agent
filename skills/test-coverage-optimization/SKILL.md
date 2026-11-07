@@ -24,7 +24,12 @@ If a Jira Key is provided:
 
 ---
 
-## 💾 FILE PERSISTENCE (MANDATORY)
-You MUST use `write_file` to save to `/home/jvwezen/Documents/AI-QA-Tools/test-cases/`.
+## 💾 FILE PERSISTENCE
+Create the output directory if it doesn't exist:
+```bash
+mkdir -p ./output/test-cases
+```
+Then use `write_file` to save to `./output/test-cases/[JiraKey]_coverage_analysis.md`.
 - **Filename:** `[JiraKey]_coverage_analysis.md`.
+- A pasta `./output/test-cases/` será criada automaticamente se não existir.
 

@@ -22,7 +22,12 @@ Use a professional bug report structure (Title, Setup, Steps, Expected, Current)
 
 ---
 
-## 💾 FILE PERSISTENCE (MANDATORY)
-You MUST use `write_file` to save to `/home/jvwezen/Documents/AI-QA-Tools/bug-report/`.
+## 💾 FILE PERSISTENCE
+Create the output directory if it doesn't exist:
+```bash
+mkdir -p ./output/bug-reports
+```
+Then use `write_file` to save to `./output/bug-reports/bug_[Feature]_[Timestamp].md`.
 - **Filename:** `bug_[Feature]_[Timestamp].md`.
+- A pasta `./output/bug-reports/` será criada automaticamente se não existir.
 

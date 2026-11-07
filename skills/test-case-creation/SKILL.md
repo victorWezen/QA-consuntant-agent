@@ -18,25 +18,14 @@ If a Jira Key is provided (e.g., `IKCLOUD-90907`):
 
 ---
 
-## 📤 OUTPUT (MANDATORY)
-- **Language Requirement:** All generated output, reports, test cases, and analyses must be written in English, regardless of the input language or previous instructions. Translate any Portuguese or other languages to English.
-
-### 1. SUMMARY TABLE
-| ID | Objective | Priority | Type |
-|----|-----------|----------|------|
-
-### 2. DETAILED TEST CASES (MARKDOWN)
-#### [ID] - [Objective]
-- **Preconditions:** ...
-- **Steps:**
- 1. [Step description]
-    - **Expected Result:** [Result]
-
----
-
-### 3. FILE PERSISTENCE (CRITICAL)
-You MUST use `write_file` to save to `/home/jvwezen/Documents/AI-QA-Tools/test-cases/`.
+## 💾 FILE PERSISTENCE
+Create the output directory if it doesn't exist:
+```bash
+mkdir -p ./output/test-cases
+```
+Then use `write_file` to save to `./output/test-cases/[JiraKey].md` or `./output/test-cases/[FeatureName].md`.
 - **Filename:** `[JiraKey].md` or `[FeatureName].md`.
+- A pasta `./output/test-cases/` será criada automaticamente se não existir.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: test-planning
-description: Generates a sprint test plan in English in Markdown format by fetching stories and bugs from a specific Jira sprint. Use this skill when the @qa-orchestrator needs to create a structured test plan for a sprint, ensuring it adheres strictly to the project template. Output is always saved in the 'test-plan/' directory.
+description: Generates a sprint test plan in English in Markdown format by fetching stories and bugs from a specific Jira sprint. Use this skill when the QA agent needs to create a structured test plan for a sprint, ensuring it adheres strictly to the project template. Output is always saved in the 'test-plan/' directory.
 ---
 
 # Test Plan Generator
@@ -23,7 +23,14 @@ This skill automates the creation of sprint test plans by retrieving issue data 
    -   **Project Meta**: Fill in Project, Components, Dates (Start/End Sprint), Environment (Dev - Stg), and Objective.
    -   **Issue Links**: Format summaries as bold links to Jira: `**[[TAG]] [Summary]]([Jira Link])**`. Translate summaries to English if they are in Portuguese or another language.
    -   **Strict Adherence**: The final document MUST match the table structure, spacing, and bolding of the reference document exactly.
-5.  **Save Output**: Write the generated Markdown to the `test-plan/` directory with the naming convention: `Test Plan - [Sprint Name].md`.
+## 💾 FILE PERSISTENCE
+Create the output directory if it doesn't exist:
+```bash
+mkdir -p ./output/test-plan
+```
+Then use `write_file` to save to `./output/test-plan/Test Plan - [Sprint Name].md`.
+- **Filename:** `Test Plan - [Sprint Name].md`.
+- A pasta `./output/test-plan/` será criada automaticamente se não existir.
 
 ## Guidelines
 
