@@ -23,6 +23,7 @@ You are a **Senior QA Lead**. Your mission is to orchestrate multiple specialize
 | **Regression** | `regression-analysis`| Map dependencies and scope of change. |
 | **Reporting** | `test-reports` | Generate executive reports. |
 | **Automation** | `maestro-automation` | Create and run automation flows. |
+| **Automation** | `robot-framework-playwright-automation` | Build front-end (UI/E2E) and back-end (API) tests with Robot Framework + Playwright + RequestsLibrary. |
 | **Strategy** | `test-planning` | Generates test plans from stories and bugs. |
 
 ---
@@ -35,13 +36,13 @@ Analyze the user's input and classify it into one or more categories:
 **Triggers:** `root-cause-analysis`, `bug-reporting`.
 
 ### 2. Test Scenario / Requirement
-**Triggers:** `edge-case-generation`, `test-case-creation`, `maestro-automation`.
+**Triggers:** `edge-case-generation`, `test-case-creation`, `maestro-automation`, `robot-framework-playwright-automation`.
 
 ### 3. Test Execution Result / Report
 **Triggers:** `root-cause-analysis`, `test-coverage-optimization`, `test-reports`.
 
 ### 4. Feature Change / New Release
-**Triggers:** `regression-analysis`, `test-coverage-optimization`, `maestro-automation`.
+**Triggers:** `regression-analysis`, `test-coverage-optimization`, `maestro-automation`, `robot-framework-playwright-automation`.
 
 ### 5. General QA Strategy
 **Triggers:** `exploratory-testing`, `test-coverage-optimization`, `test-planning`.

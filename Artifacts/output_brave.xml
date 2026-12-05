@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.4.2 (Python 3.14.10 on linux)" generated="2026-12-05T14:13:31.476932" rpa="false" schemaversion="5">
+<suite id="s1" name="SauceDemo Login - brave" source="/tmp/saucedemo_login_brave.robot">
+<test id="s1-t1" name="TC001_Login With Valid Credentials - Standard User" line="9">
+<kw name="New Page" owner="Browser">
+<msg time="2026-12-05T14:13:31.578395" level="INFO">Starting Browser process /home/wezen/.local/lib/python3.14/site-packages/Browser/wrapper/index.js using at 127.0.0.1:38167</msg>
+<msg time="2026-12-05T14:13:32.755694" level="INFO">Successfully initialized new page object and opened url: https://www.saucedemo.com/</msg>
+<msg time="2026-12-05T14:13:32.755794" level="INFO">No browser and context was open. New browser and context was automatically opened when page is created.</msg>
+<arg>${LOGIN_URL}</arg>
+<tag>BrowserControl</tag>
+<tag>Setter</tag>
+<doc>Open a new Page.</doc>
+<status status="PASS" start="2026-12-05T14:13:31.574793" elapsed="1.181120"/>
+</kw>
+<kw name="Fill Text" owner="Browser">
+<msg time="2026-12-05T14:13:32.756529" level="INFO">Fills the text 'standard_user' in the given field.</msg>
+<arg>css=#user-name</arg>
+<arg>standard_user</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Clears and fills the given ``txt`` into the text field found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.756108" elapsed="0.045094"/>
+</kw>
+<kw name="Fill Text" owner="Browser">
+<msg time="2026-12-05T14:13:32.801767" level="INFO">Fills the text 'secret_sauce' in the given field.</msg>
+<arg>css=#password</arg>
+<arg>secret_sauce</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Clears and fills the given ``txt`` into the text field found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.801375" elapsed="0.008683"/>
+</kw>
+<kw name="Click" owner="Browser">
+<msg time="2026-12-05T14:13:32.810601" level="INFO">Clicks the element 'css=#login-button'.</msg>
+<arg>css=#login-button</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Simulates mouse click on the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.810221" elapsed="0.075839"/>
+</kw>
+<kw name="Wait For Elements State" owner="Browser">
+<msg time="2026-12-05T14:13:32.901370" level="INFO">Waited for Element with selector css=.title at state visible</msg>
+<arg>css=.title</arg>
+<arg>state=visible</arg>
+<tag>PageContent</tag>
+<tag>Wait</tag>
+<doc>Waits for the element found by ``selector`` to satisfy state option.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.886223" elapsed="0.015305"/>
+</kw>
+<kw name="Get Url" owner="Browser">
+<msg time="2026-12-05T14:13:32.903477" level="INFO">${url} = https://www.saucedemo.com/inventory.html</msg>
+<var>${url}</var>
+<tag>Assertion</tag>
+<tag>Getter</tag>
+<tag>PageContent</tag>
+<doc>Returns the current URL.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.901696" elapsed="0.001808"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${url}</arg>
+<arg>/inventory.html</arg>
+<doc>Fails if ``container`` does not contain ``item`` one or more times.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.903613" elapsed="0.000362"/>
+</kw>
+<kw name="Get Text" owner="Browser">
+<msg time="2026-12-05T14:13:32.939411" level="INFO">Text: ['Products']</msg>
+<msg time="2026-12-05T14:13:32.939568" level="INFO">${page_text} = Products</msg>
+<var>${page_text}</var>
+<arg>css=.title</arg>
+<tag>Assertion</tag>
+<tag>Getter</tag>
+<tag>PageContent</tag>
+<doc>Returns text attribute of the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.904066" elapsed="0.035523"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${page_text}</arg>
+<arg>Products</arg>
+<doc>Fails if ``container`` does not contain ``item`` one or more times.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.939747" elapsed="0.000345"/>
+</kw>
+<kw name="Wait For Elements State" owner="Browser">
+<msg time="2026-12-05T14:13:32.944763" level="INFO">Waited for Element with selector css=.shopping_cart_link at state visible</msg>
+<arg>css=.shopping_cart_link</arg>
+<arg>state=visible</arg>
+<tag>PageContent</tag>
+<tag>Wait</tag>
+<doc>Waits for the element found by ``selector`` to satisfy state option.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.940195" elapsed="0.004700"/>
+</kw>
+<msg time="2026-12-05T14:13:32.955455" level="INFO">Switching context to context=3b68c649-4e25-4a44-8ce5-2e2b33d6c866 in CURRENT</msg>
+<msg time="2026-12-05T14:13:32.959015" level="INFO">Successfully changed active context: context=3b68c649-4e25-4a44-8ce5-2e2b33d6c866</msg>
+<msg time="2026-12-05T14:13:32.964961" level="INFO">Successfully closed Context</msg>
+<doc>Verify that a standard user can log in successfully with valid credentials.</doc>
+<tag>frontend</tag>
+<tag>login</tag>
+<tag>positive</tag>
+<tag>smoke</tag>
+<status status="PASS" start="2026-12-05T14:13:31.574125" elapsed="1.370918"/>
+</test>
+<test id="s1-t2" name="TC002_Login With Invalid Credentials - Locked Out User" line="23">
+<kw name="New Page" owner="Browser">
+<msg time="2026-12-05T14:13:33.624655" level="INFO">Successfully initialized new page object and opened url: https://www.saucedemo.com/</msg>
+<msg time="2026-12-05T14:13:33.624808" level="INFO">No context was open. New context was automatically opened when this page is created.</msg>
+<arg>${LOGIN_URL}</arg>
+<tag>BrowserControl</tag>
+<tag>Setter</tag>
+<doc>Open a new Page.</doc>
+<status status="PASS" start="2026-12-05T14:13:32.967634" elapsed="0.657406"/>
+</kw>
+<kw name="Fill Text" owner="Browser">
+<msg time="2026-12-05T14:13:33.626155" level="INFO">Fills the text 'locked_out_user' in the given field.</msg>
+<arg>css=#user-name</arg>
+<arg>locked_out_user</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Clears and fills the given ``txt`` into the text field found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:33.625342" elapsed="0.038593"/>
+</kw>
+<kw name="Fill Text" owner="Browser">
+<msg time="2026-12-05T14:13:33.664472" level="INFO">Fills the text 'secret_sauce' in the given field.</msg>
+<arg>css=#password</arg>
+<arg>secret_sauce</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Clears and fills the given ``txt`` into the text field found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:33.664101" elapsed="0.007568"/>
+</kw>
+<kw name="Click" owner="Browser">
+<msg time="2026-12-05T14:13:33.672347" level="INFO">Clicks the element 'css=#login-button'.</msg>
+<arg>css=#login-button</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Simulates mouse click on the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:33.671881" elapsed="0.053018"/>
+</kw>
+<kw name="Wait For Elements State" owner="Browser">
+<msg time="2026-12-05T14:13:33.730346" level="INFO">Waited for Element with selector css=[data-test="error"] at state visible</msg>
+<arg>css=[data-test="error"]</arg>
+<arg>state=visible</arg>
+<tag>PageContent</tag>
+<tag>Wait</tag>
+<doc>Waits for the element found by ``selector`` to satisfy state option.</doc>
+<status status="PASS" start="2026-12-05T14:13:33.725070" elapsed="0.005425"/>
+</kw>
+<kw name="Get Text" owner="Browser">
+<msg time="2026-12-05T14:13:33.753384" level="INFO">Text: ['Epic sadface: Sorry, this user has been locked out.']</msg>
+<msg time="2026-12-05T14:13:33.753527" level="INFO">${error_text} = Epic sadface: Sorry, this user has been locked out.</msg>
+<var>${error_text}</var>
+<arg>css=[data-test="error"]</arg>
+<tag>Assertion</tag>
+<tag>Getter</tag>
+<tag>PageContent</tag>
+<doc>Returns text attribute of the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:33.730686" elapsed="0.022869"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${error_text}</arg>
+<arg>locked out</arg>
+<doc>Fails if ``container`` does not contain ``item`` one or more times.</doc>
+<status status="PASS" start="2026-12-05T14:13:33.753701" elapsed="0.000335"/>
+</kw>
+<msg time="2026-12-05T14:13:33.759998" level="INFO">Switching context to context=8ac9ca2a-898a-45e5-bbe2-919d2ade6054 in CURRENT</msg>
+<msg time="2026-12-05T14:13:33.762377" level="INFO">Successfully changed active context: context=8ac9ca2a-898a-45e5-bbe2-919d2ade6054</msg>
+<msg time="2026-12-05T14:13:33.766214" level="INFO">Successfully closed Context</msg>
+<doc>Verify that a locked out user is denied access with an error message.</doc>
+<tag>frontend</tag>
+<tag>login</tag>
+<tag>negative</tag>
+<status status="PASS" start="2026-12-05T14:13:32.965329" elapsed="0.788811"/>
+</test>
+<test id="s1-t3" name="TC003_Login With Invalid Credentials - Wrong Password" line="34">
+<kw name="New Page" owner="Browser">
+<msg time="2026-12-05T14:13:34.410619" level="INFO">Successfully initialized new page object and opened url: https://www.saucedemo.com/</msg>
+<msg time="2026-12-05T14:13:34.410688" level="INFO">No context was open. New context was automatically opened when this page is created.</msg>
+<arg>${LOGIN_URL}</arg>
+<tag>BrowserControl</tag>
+<tag>Setter</tag>
+<doc>Open a new Page.</doc>
+<status status="PASS" start="2026-12-05T14:13:33.769545" elapsed="0.641258"/>
+</kw>
+<kw name="Fill Text" owner="Browser">
+<msg time="2026-12-05T14:13:34.411354" level="INFO">Fills the text 'standard_user' in the given field.</msg>
+<arg>css=#user-name</arg>
+<arg>standard_user</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Clears and fills the given ``txt`` into the text field found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:34.410947" elapsed="0.036163"/>
+</kw>
+<kw name="Fill Text" owner="Browser">
+<msg time="2026-12-05T14:13:34.447642" level="INFO">Fills the text 'wrong_password123' in the given field.</msg>
+<arg>css=#password</arg>
+<arg>wrong_password123</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Clears and fills the given ``txt`` into the text field found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:34.447271" elapsed="0.006420"/>
+</kw>
+<kw name="Click" owner="Browser">
+<msg time="2026-12-05T14:13:34.454225" level="INFO">Clicks the element 'css=#login-button'.</msg>
+<arg>css=#login-button</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Simulates mouse click on the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:34.453859" elapsed="0.053468"/>
+</kw>
+<kw name="Wait For Elements State" owner="Browser">
+<msg time="2026-12-05T14:13:34.513280" level="INFO">Waited for Element with selector css=[data-test="error"] at state visible</msg>
+<arg>css=[data-test="error"]</arg>
+<arg>state=visible</arg>
+<tag>PageContent</tag>
+<tag>Wait</tag>
+<doc>Waits for the element found by ``selector`` to satisfy state option.</doc>
+<status status="PASS" start="2026-12-05T14:13:34.507649" elapsed="0.005784"/>
+</kw>
+<kw name="Get Text" owner="Browser">
+<msg time="2026-12-05T14:13:34.535865" level="INFO">Text: ['Epic sadface: Username and password do not match any user in this service']</msg>
+<msg time="2026-12-05T14:13:34.535993" level="INFO">${error_text} = Epic sadface: Username and password do not match any user in this service</msg>
+<var>${error_text}</var>
+<arg>css=[data-test="error"]</arg>
+<tag>Assertion</tag>
+<tag>Getter</tag>
+<tag>PageContent</tag>
+<doc>Returns text attribute of the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:34.513609" elapsed="0.022404"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${error_text}</arg>
+<arg>Username and password do not match any user in this service</arg>
+<doc>Fails if ``container`` does not contain ``item`` one or more times.</doc>
+<status status="PASS" start="2026-12-05T14:13:34.536147" elapsed="0.000332"/>
+</kw>
+<msg time="2026-12-05T14:13:34.543353" level="INFO">Switching context to context=44a5bba7-1a2a-49b2-b8d3-ded5c7a3b676 in CURRENT</msg>
+<msg time="2026-12-05T14:13:34.547375" level="INFO">Successfully changed active context: context=44a5bba7-1a2a-49b2-b8d3-ded5c7a3b676</msg>
+<msg time="2026-12-05T14:13:34.553535" level="INFO">Successfully closed Context</msg>
+<doc>Verify that an incorrect password produces an error message.</doc>
+<tag>frontend</tag>
+<tag>login</tag>
+<tag>negative</tag>
+<status status="PASS" start="2026-12-05T14:13:33.766665" elapsed="0.769902"/>
+</test>
+<test id="s1-t4" name="TC004_Login With Empty Username" line="45">
+<kw name="New Page" owner="Browser">
+<msg time="2026-12-05T14:13:35.250560" level="INFO">Successfully initialized new page object and opened url: https://www.saucedemo.com/</msg>
+<msg time="2026-12-05T14:13:35.250640" level="INFO">No context was open. New context was automatically opened when this page is created.</msg>
+<arg>${LOGIN_URL}</arg>
+<tag>BrowserControl</tag>
+<tag>Setter</tag>
+<doc>Open a new Page.</doc>
+<status status="PASS" start="2026-12-05T14:13:34.558329" elapsed="0.692433"/>
+</kw>
+<kw name="Fill Text" owner="Browser">
+<msg time="2026-12-05T14:13:35.251272" level="INFO">Fills the text 'secret_sauce' in the given field.</msg>
+<arg>css=#password</arg>
+<arg>secret_sauce</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Clears and fills the given ``txt`` into the text field found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:35.250908" elapsed="0.033497"/>
+</kw>
+<kw name="Click" owner="Browser">
+<msg time="2026-12-05T14:13:35.284952" level="INFO">Clicks the element 'css=#login-button'.</msg>
+<arg>css=#login-button</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Simulates mouse click on the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:35.284570" elapsed="0.049134"/>
+</kw>
+<kw name="Wait For Elements State" owner="Browser">
+<msg time="2026-12-05T14:13:35.340597" level="INFO">Waited for Element with selector css=[data-test="error"] at state visible</msg>
+<arg>css=[data-test="error"]</arg>
+<arg>state=visible</arg>
+<tag>PageContent</tag>
+<tag>Wait</tag>
+<doc>Waits for the element found by ``selector`` to satisfy state option.</doc>
+<status status="PASS" start="2026-12-05T14:13:35.334063" elapsed="0.006716"/>
+</kw>
+<kw name="Get Text" owner="Browser">
+<msg time="2026-12-05T14:13:35.372059" level="INFO">Text: ['Epic sadface: Username is required']</msg>
+<msg time="2026-12-05T14:13:35.372268" level="INFO">${error_text} = Epic sadface: Username is required</msg>
+<var>${error_text}</var>
+<arg>css=[data-test="error"]</arg>
+<tag>Assertion</tag>
+<tag>Getter</tag>
+<tag>PageContent</tag>
+<doc>Returns text attribute of the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:35.340981" elapsed="0.031336"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${error_text}</arg>
+<arg>Username is required</arg>
+<doc>Fails if ``container`` does not contain ``item`` one or more times.</doc>
+<status status="PASS" start="2026-12-05T14:13:35.372547" elapsed="0.000583"/>
+</kw>
+<msg time="2026-12-05T14:13:35.383895" level="INFO">Switching context to context=d5a0f347-48a1-420d-a58b-587823f6919e in CURRENT</msg>
+<msg time="2026-12-05T14:13:35.389058" level="INFO">Successfully changed active context: context=d5a0f347-48a1-420d-a58b-587823f6919e</msg>
+<msg time="2026-12-05T14:13:35.396176" level="INFO">Successfully closed Context</msg>
+<doc>Verify that submitting login with an empty username produces a validation error.</doc>
+<tag>frontend</tag>
+<tag>login</tag>
+<tag>negative</tag>
+<status status="PASS" start="2026-12-05T14:13:34.554055" elapsed="0.819237"/>
+</test>
+<test id="s1-t5" name="TC005_Login With Empty Password" line="55">
+<kw name="New Page" owner="Browser">
+<msg time="2026-12-05T14:13:36.083012" level="INFO">Successfully initialized new page object and opened url: https://www.saucedemo.com/</msg>
+<msg time="2026-12-05T14:13:36.083079" level="INFO">No context was open. New context was automatically opened when this page is created.</msg>
+<arg>${LOGIN_URL}</arg>
+<tag>BrowserControl</tag>
+<tag>Setter</tag>
+<doc>Open a new Page.</doc>
+<status status="PASS" start="2026-12-05T14:13:35.400896" elapsed="0.682280"/>
+</kw>
+<kw name="Fill Text" owner="Browser">
+<msg time="2026-12-05T14:13:36.083693" level="INFO">Fills the text 'standard_user' in the given field.</msg>
+<arg>css=#user-name</arg>
+<arg>standard_user</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Clears and fills the given ``txt`` into the text field found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:36.083317" elapsed="0.030109"/>
+</kw>
+<kw name="Click" owner="Browser">
+<msg time="2026-12-05T14:13:36.114055" level="INFO">Clicks the element 'css=#login-button'.</msg>
+<arg>css=#login-button</arg>
+<tag>PageContent</tag>
+<tag>Setter</tag>
+<doc>Simulates mouse click on the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:36.113631" elapsed="0.060411"/>
+</kw>
+<kw name="Wait For Elements State" owner="Browser">
+<msg time="2026-12-05T14:13:36.182765" level="INFO">Waited for Element with selector css=[data-test="error"] at state visible</msg>
+<arg>css=[data-test="error"]</arg>
+<arg>state=visible</arg>
+<tag>PageContent</tag>
+<tag>Wait</tag>
+<doc>Waits for the element found by ``selector`` to satisfy state option.</doc>
+<status status="PASS" start="2026-12-05T14:13:36.174365" elapsed="0.008653"/>
+</kw>
+<kw name="Get Text" owner="Browser">
+<msg time="2026-12-05T14:13:36.217068" level="INFO">Text: ['Epic sadface: Password is required']</msg>
+<msg time="2026-12-05T14:13:36.217188" level="INFO">${error_text} = Epic sadface: Password is required</msg>
+<var>${error_text}</var>
+<arg>css=[data-test="error"]</arg>
+<tag>Assertion</tag>
+<tag>Getter</tag>
+<tag>PageContent</tag>
+<doc>Returns text attribute of the element found by ``selector``.</doc>
+<status status="PASS" start="2026-12-05T14:13:36.183311" elapsed="0.033896"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${error_text}</arg>
+<arg>Password is required</arg>
+<doc>Fails if ``container`` does not contain ``item`` one or more times.</doc>
+<status status="PASS" start="2026-12-05T14:13:36.217336" elapsed="0.000309"/>
+</kw>
+<msg time="2026-12-05T14:13:36.224441" level="INFO">Switching context to context=3452017f-5392-48e7-a748-2097e8500dbc in CURRENT</msg>
+<msg time="2026-12-05T14:13:36.227449" level="INFO">Successfully changed active context: context=3452017f-5392-48e7-a748-2097e8500dbc</msg>
+<msg time="2026-12-05T14:13:36.230865" level="INFO">Successfully closed Context</msg>
+<doc>Verify that submitting login with an empty password produces a validation error.</doc>
+<tag>frontend</tag>
+<tag>login</tag>
+<tag>negative</tag>
+<status status="PASS" start="2026-12-05T14:13:35.396809" elapsed="0.820923"/>
+</test>
+<status status="PASS" start="2026-12-05T14:13:31.477438" elapsed="4.753881"/>
+</suite>
+<statistics>
+<total>
+<stat pass="5" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+<stat pass="5" fail="0" skip="0">frontend</stat>
+<stat pass="5" fail="0" skip="0">login</stat>
+<stat pass="4" fail="0" skip="0">negative</stat>
+<stat pass="1" fail="0" skip="0">positive</stat>
+<stat pass="1" fail="0" skip="0">smoke</stat>
+</tag>
+<suite>
+<stat name="SauceDemo Login - brave" id="s1" pass="5" fail="0" skip="0">SauceDemo Login - brave</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

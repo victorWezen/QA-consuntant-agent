@@ -7,13 +7,13 @@ description: Generates a sprint test plan in English in Markdown format by fetch
 
 ## Overview
 
-This skill automates the creation of sprint test plans by retrieving issue data from Jira and formatting it into a standardized Markdown document. It ensures consistency across all test plans by strictly following the IKCLOUD project template.
+This skill automates the creation of sprint test plans by retrieving issue data from Jira and formatting it into a standardized Markdown document. It ensures consistency across all test plans by strictly following the project template.
 
 ## Workflow
 
 1.  **Identify Sprint**: Determine the sprint name or ID for which the test plan is being generated.
 2.  **Fetch Issues**: Use Jira BigQuery tools to find all issues associated with the sprint.
-   -   Filter by `Project` (e.g., IKCLOUD).
+   -   Filter by `Project` (e.g., PROJECT).
    -   Use the `Sprint` field to filter issues.
 3.  **Categorize Issues**: Group the retrieved issues into the following categories:
    -   **New Features**: Issues of type 'Story' or 'Task' that represent new functionality.
