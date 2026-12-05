@@ -69,9 +69,11 @@ __pycache__/
 *$py.class
 *.so
 .Python
+.venv/
 venv/
 env/
 ENV/
+.qa-tui/
 env.bak/
 venv.bak/
 .pytest_cache/

@@ -1,0 +1,172 @@
+Screen {
+    layout: vertical;
+}
+
+#status-bar {
+    height: 3;
+    background: $panel;
+    border-bottom: solid $primary;
+    padding: 0 1;
+    layout: horizontal;
+    align: left middle;
+}
+
+.status-pill {
+    margin-right: 2;
+    padding: 0 1;
+    background: $boost;
+    color: $text;
+}
+
+.gate-alert {
+    background: $warning;
+    color: $text;
+    text-style: bold;
+}
+
+#main-tabs {
+    height: 1fr;
+}
+
+#context-collapsible {
+    margin: 0 1;
+    max-height: 55%;
+    overflow-y: auto;
+}
+
+.form-row {
+    height: auto;
+    layout: horizontal;
+    margin-bottom: 1;
+}
+
+.field-col {
+    width: 1fr;
+    margin-right: 1;
+}
+
+.field-label {
+    color: $text-muted;
+    margin-bottom: 0;
+}
+
+#prompt-box {
+    height: 4;
+    margin-bottom: 1;
+}
+
+.action-row {
+    height: 3;
+    layout: horizontal;
+    align: left middle;
+}
+
+.action-row Button {
+    margin-right: 1;
+}
+
+#chat-log {
+    height: 1fr;
+    min-height: 5;
+    border: solid $primary-darken-2;
+    margin: 0 1;
+    padding: 0 1;
+}
+
+#chat-input-row {
+    height: 3;
+    layout: horizontal;
+    margin: 1;
+}
+
+#chat-input {
+    width: 1fr;
+    margin-right: 1;
+}
+
+#workers-table {
+    height: 45%;
+    border: solid $primary-darken-2;
+    margin: 1 1 0 1;
+}
+
+#swarm-events-log {
+    height: 1fr;
+    border: solid $primary-darken-2;
+    margin: 1;
+    padding: 0 1;
+}
+
+#gate-banner {
+    height: auto;
+    padding: 1;
+    margin: 1 1 0 1;
+    border: solid $warning;
+    background: $panel;
+}
+
+#gate-buttons {
+    height: 3;
+    layout: horizontal;
+    margin: 1 1 0 1;
+}
+
+#gate-buttons Button {
+    margin-right: 1;
+}
+
+#review-split {
+    height: 1fr;
+    layout: horizontal;
+    margin: 1;
+}
+
+#files-pane {
+    width: 34%;
+    border: solid $primary-darken-2;
+    margin-right: 1;
+}
+
+#viewer-pane {
+    width: 1fr;
+    border: solid $primary-darken-2;
+}
+
+#diff-view-tabs {
+    height: 1fr;
+}
+
+#revision-row {
+    height: 3;
+    layout: horizontal;
+    margin: 0 1 1 1;
+}
+
+#revision-input {
+    width: 1fr;
+    margin-right: 1;
+}
+
+#history-split {
+    height: 1fr;
+    layout: horizontal;
+    margin: 1;
+}
+
+#sessions-pane {
+    width: 45%;
+    border: solid $primary-darken-2;
+    margin-right: 1;
+    padding: 1;
+}
+
+#skills-pane {
+    width: 1fr;
+    border: solid $primary-darken-2;
+    padding: 1;
+}
+
+#skill-preview {
+    height: 1fr;
+    margin-top: 1;
+}

@@ -56,7 +56,7 @@ Determine which input sources were provided and inspect them in parallel (read-o
 1. **Jira User Stories / Bugs / Sprints**: Fetch via Jira MCP (`mcp_jira_get_issue_bq` or configured Jira tools) when Jira keys, links, or sprint names are provided.
 2. **Project Documentation**: Read referenced Markdown, OpenAPI/Swagger (`openapi_to_matrix.py` if applicable), specs, or architecture docs.
 3. **Direct Prompt**: Extract functional requirements, acceptance criteria, URLs, and constraints from the user's message.
-4. **Code & Test Repositories**: Inspect local workspace or referenced repositories (e.g., `/home/wezen/playwright_studies`), routes, UI components, `playwright.config.*`, `.robot` suites, and `.env.example` (never read/expose real secrets).
+4. **Code & Test Repositories**: Inspect local workspace or referenced repositories (e.g., `<caminho-do-repositorio-de-testes>`), routes, UI components, `playwright.config.*`, `.robot` suites, and `.env.example` (never read/expose real secrets).
 
 ### Phase 0.5 — Clarification Check (Ask Before Planning)
 Before drafting the plan, verify if anything critical is missing or ambiguous:

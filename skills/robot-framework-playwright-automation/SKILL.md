@@ -49,7 +49,7 @@ local, staging, production. Pin `locale`, `timezoneId`, and `viewport` per envir
 
 Existing Robot Framework tests live in:
 ```
-/home/wezen/playwright_studies
+<caminho-do-repositorio-de-testes>
 ```
 
 Detect or scaffold using the `robot-framework` MCP:
@@ -60,7 +60,7 @@ Detect or scaffold using the `robot-framework` MCP:
 
 All generated outputs (reports, logs, artifacts) MUST be saved to:
 ```
-/home/wezen/Documentos/QA-Consultant-Agent/Artifacts
+./Artifacts
 ```
 
 Robot Framework produces:
@@ -119,7 +119,7 @@ Expected:
 ### 2. Detect or scaffold Robot Framework project
 
 ```
-robot-framework.detect_project    → path=/home/wezen/playwright_studies
+robot-framework.detect_project    → path=<caminho-do-repositorio-de-testes>
 robot-framework.build_project     → scaffold if needed
 ```
 
@@ -185,9 +185,9 @@ Create User Should Return 201
 Execute locally and save outputs to Artifacts:
 
 ```bash
-robot --outputdir /home/wezen/Documentos/QA-Consultant-Agent/Artifacts --browser chromium tests/frontend/login.robot
-robot --outputdir /home/wezen/Documentos/QA-Consultant-Agent/Artifacts --browser firefox tests/frontend/login.robot
-robot --outputdir /home/wezen/Documentos/QA-Consultant-Agent/Artifacts tests/backend/api/users.robot
+robot --outputdir ./Artifacts --browser chromium tests/frontend/login.robot
+robot --outputdir ./Artifacts --browser firefox tests/frontend/login.robot
+robot --outputdir ./Artifacts tests/backend/api/users.robot
 ```
 
 ### 6. Generate reports
@@ -202,7 +202,7 @@ Artifacts directory will contain:
 Deliver:
 - Robot Framework `.robot` test files (front-end and back-end)
 - Resource and variable files
-- Execution command and output location (`/home/wezen/Documentos/QA-Consultant-Agent/Artifacts`)
+- Execution command and output location (`./Artifacts`)
 - Summary of what was validated via MCP vs. what still needs browser/API validation
 
 ## Constraints
@@ -213,4 +213,4 @@ Deliver:
 - Credentials and secrets: use Robot Framework variables, never hardcoded in `.robot` files.
 - Each test must be independent: no shared state between test cases unless explicitly required.
 - All output (reports, logs, summaries) must be in English.
-- All generated artifacts MUST be saved to `/home/wezen/Documentos/QA-Consultant-Agent/Artifacts`.
+- All generated artifacts MUST be saved to `./Artifacts`.

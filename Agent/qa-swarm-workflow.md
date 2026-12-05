@@ -39,7 +39,7 @@ Before planning, the Coordinator inspects all available context sources in paral
 | **Jira Stories / Bugs / Sprints** | Call Jira MCP (`mcp_jira_get_issue_bq` or sprint BigQuery tools) to extract Summary, Description, Acceptance Criteria, linked bugs, and sprint metadata. If Jira MCP is unavailable, warn the user and ask for exported text/MD or issue details. |
 | **Project Documentation** | Read referenced `.md`, architecture specs, Postman collections, or OpenAPI/Swagger files. When an OpenAPI spec is present, run `skills/playwright-backend-testing/scripts/openapi_to_matrix.py <file>` (read-only analysis). |
 | **Direct Prompt** | Extract business rules, target flows, URLs, environments (`local`, `staging`, `production`), browsers, and constraints. |
-| **Code & Test Repositories** | Inspect local workspace or referenced test repos (e.g., `/home/wezen/playwright_studies`), routes/controllers, UI pages/components, `playwright.config.*`, `.robot` suites, `maestro/` flows, and `.env.example` (never read/expose real secrets). |
+| **Code & Test Repositories** | Inspect local workspace or referenced test repos (e.g., `<caminho-do-repositorio-de-testes>`), routes/controllers, UI pages/components, `playwright.config.*`, `.robot` suites, `maestro/` flows, and `.env.example` (never read/expose real secrets). |
 
 ### Phase 0.5 — Clarification Check (Mandatory Before Planning)
 Never guess critical parameters. Pause and ask the user if any of the following is unclear:
@@ -50,7 +50,7 @@ Never guess critical parameters. Pause and ask the user if any of the following 
   - TypeScript UI (`playwright-frontend-testing`) vs. Robot Framework UI (`robot-framework-playwright-automation`)
   - TypeScript API (`playwright-backend-testing`) vs. Robot Framework API (`robot-framework-playwright-automation`)
   - Mobile YAML (`maestro-automation`)
-- Target output repository path is ambiguous (e.g., current workspace vs. `/home/wezen/playwright_studies`).
+- Target output repository path is ambiguous (e.g., current workspace vs. `<caminho-do-repositorio-de-testes>`).
 
 ---
 
@@ -112,7 +112,7 @@ Once the user replies **GO** at Gate 1:
 
 ```text
 ROLE: [Specialist Role, e.g., "Edge Case Specialist"]
-SKILL TO LOAD FIRST: Read `/home/wezen/Documentos/QA-Consultant-Agent/skills/<skill-name>/SKILL.md` (and any referenced templates/guides in that skill folder) before doing any work.
+SKILL TO LOAD FIRST: Read `skills/<skill-name>/SKILL.md` (and any referenced templates/guides in that skill folder) before doing any work.
 
 CONTEXT:
 - [Relevant story / doc / code slice extracted in Phase 0 — workers do not share parent history]
@@ -172,7 +172,7 @@ Once the user gives **GO** (full or partial) at Gate 2:
    - Partition automation workers by **layer / framework / browser / test file**:
      - Worker E1: `playwright-frontend-testing` (MCP exploration → `tests/frontend/*.spec.ts` → `--repeat-each=5` stability check)
      - Worker E2: `playwright-backend-testing` (API MCP contract check → `tests/backend/*.spec.ts` → `npx playwright test`)
-     - Worker E3: `robot-framework-playwright-automation` (browser matrix: `chromium`, `firefox`, `edge`, `brave` → outputs to `/home/wezen/Documentos/QA-Consultant-Agent/Artifacts`)
+     - Worker E3: `robot-framework-playwright-automation` (browser matrix: `chromium`, `firefox`, `edge`, `brave` → outputs to `./Artifacts`)
      - Worker E4: `maestro-automation` (`.yaml` flows + `maestro test` if device/emulator available)
    - If multiple workers edit files in the **same** Git repository simultaneously, use isolated workspaces/branches (`workspace: "branch"` in Antigravity, `isolation: "worktree"` in Claude Code) and merge cleanly afterward.
    - Respect rate limits (`429`) and browser resource limits (cap concurrent heavy browser workers if needed).

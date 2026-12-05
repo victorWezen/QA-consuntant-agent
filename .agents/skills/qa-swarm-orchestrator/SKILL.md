@@ -17,7 +17,7 @@ Follow `Agent/qa-consultant.md` and `Agent/qa-swarm-workflow.md` to execute QA w
    - Inspect all available sources concurrently:
      - Jira issues/sprints via Jira MCP (`mcp_jira_get_issue_bq`, etc.) if keys/sprints are provided.
      - Referenced project docs, OpenAPI specs (`skills/playwright-backend-testing/scripts/openapi_to_matrix.py`), or prompts.
-     - Target codebases and test repositories (e.g., `/home/wezen/playwright_studies`).
+     - Target codebases and test repositories (e.g., `<caminho-do-repositorio-de-testes>`).
 
 3. **Phase 0.5 — Clarification Check**
    - If environment, target URL, auth strategy, acceptance criteria, or automation framework choice is ambiguous, ask targeted questions and wait for user answers before drafting the plan.

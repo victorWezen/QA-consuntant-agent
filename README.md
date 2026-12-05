@@ -63,51 +63,76 @@ Ensure the following browsers are installed on your machine:
 ## 5. Project Structure
 
 ```
-/home/wezen/Documentos/QA-Consultant-Agent/
+./
+├── AGENTS.md                        ← Cross-platform Swarm Coordinator rules
+├── .agents/
+│   ├── skills.json                  ← Registers ./skills for auto-discovery
+│   └── skills/
+│       └── qa-swarm-orchestrator/   ← Swarm orchestration skill (2 Go/No-Go gates)
 ├── Agent/
-│   └── qa-consultant.md
-├── skills/
+│   ├── qa-consultant.md             ← Senior QA Lead / Swarm Coordinator persona
+│   └── qa-swarm-workflow.md         ← Full Swarm runbook, templates & adapters
+├── docs/
+│   └── USAGE_GUIDE.md               ← Complete Swarm & TUI usage guide
+├── tui/                             ← Interactive Textual TUI package
+│   ├── app.py
+│   ├── backends.py                  ← agy / opencode / claude / gemini adapters
+│   ├── models.py
+│   ├── slash_commands.py
+│   ├── storage.py
+│   ├── styles.tcss
+│   └── workspace_inspector.py       ← Git diffs, ./output previews & external editor
+├── tests/
+│   └── test_tui.py                  ← Automated TUI test suite (pytest)
+├── skills/                          ← 13 specialized QA skills
 │   ├── playwright-frontend-testing/
 │   ├── playwright-backend-testing/
 │   ├── robot-framework-playwright-automation/
 │   └── ... (other skills)
-├── Artifacts/          ← All generated outputs go here
-│   ├── report.html
-│   ├── log.html
-│   └── output.xml
-├── mcp.json            ← (legacy, not used by OpenCode V2)
-└── README.md           ← this file
+├── Artifacts/                       ← Robot Framework execution outputs
+├── output/                          ← Generated Markdown QA deliverables (gitignored)
+├── qa-tui                           ← TUI launcher script
+├── mcp.json                         ← (legacy, not used by OpenCode V2)
+└── README.md                        ← this file
 ```
 
 Existing Robot Framework tests source:
 ```
-/home/wezen/playwright_studies
+<caminho-do-repositorio-de-testes>
 ```
 
+> ⚠️ Substitua `<caminho-do-repositorio-de-testes>` pelo caminho real do repositório de testes em sua máquina (ex.: `~/projetos/playwright_studies`). Você também pode definir a variável de ambiente `QA_TEST_REPO_PATH` e usá-la nos comandos de execução abaixo.
+
 ## 6. Run Robot Framework Tests
+
+Defina a variável de ambiente `QA_TEST_REPO_PATH` com o caminho do seu repositório de testes antes de executar os comandos abaixo:
+
+```bash
+export QA_TEST_REPO_PATH=<caminho-do-repositorio-de-testes>
+```
 
 ### Front-end (UI/E2E)
 
 ```bash
-robot --outputdir /home/wezen/Documentos/QA-Consultant-Agent/Artifacts \
+robot --outputdir ./Artifacts \
   --browser chromium \
-  /home/wezen/playwright_studies/tests/frontend/login.robot
+  $QA_TEST_REPO_PATH/tests/frontend/login.robot
 ```
 
 ### Back-end (API)
 
 ```bash
-robot --outputdir /home/wezen/Documentos/QA-Consultant-Agent/Artifacts \
-  /home/wezen/playwright_studies/tests/backend/api/users.robot
+robot --outputdir ./Artifacts \
+  $QA_TEST_REPO_PATH/tests/backend/api/users.robot
 ```
 
 ### Run all browsers
 
 ```bash
 for browser in chromium firefox edge brave; do
-  robot --outputdir /home/wezen/Documentos/QA-Consultant-Agent/Artifacts \
+  robot --outputdir ./Artifacts \
     --browser "$browser" \
-    /home/wezen/playwright_studies/tests/frontend/login.robot
+    $QA_TEST_REPO_PATH/tests/frontend/login.robot
 done
 ```
 
@@ -175,7 +200,7 @@ rfbrowser browsers
 opencode mcp list
 ```
 
-## 9. Escolha da Melhor Abordagem — Justificativa
+## 10. Escolha da Melhor Abordagem — Justificativa
 
 ### Front-end: BrowserLibrary (sempre)
 
@@ -205,15 +230,15 @@ opencode mcp list
 - Suporta **ambas as formas** de autenticação: token JWT / API Key / cookie para back-end, e login via formulário para front-end.
 - Permite alternar entre ambientes (local, staging, produção) apenas trocando o `.env`, sem alterar os testes.
 
-## 10. Output Location
+## 11. Output Location
 
 All test reports and logs are saved to:
 
 ```
-/home/wezen/Documentos/QA-Consultant-Agent/Artifacts/
+./Artifacts/
 ```
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Issue | Solution |
 |---|---|
@@ -221,3 +246,41 @@ All test reports and logs are saved to:
 | Browser not found | Install browser via system package manager or download installer |
 | MCP server not connected | Run `opencode mcp list` and verify both `robot-framework` and `playwright` show `connected` |
 | `BrowserLibrary` import fails | Ensure `rfbrowser init` was run successfully |
+
+---
+
+## 13. Agent Swarm & Interface TUI (`./qa-tui`)
+
+O agente foi adaptado para operar no modelo **QA Agent Swarm** multiplataforma (compatível com **Antigravity `agy`**, **OpenCode**, **Claude Code** e **Gemini CLI**), cobrindo todas as **13 skills** em `skills/` organizadas em 4 squads paralelos com **2 gates obrigatórios de aprovação (`GO / NO-GO`)**:
+
+1. **Fase 0 & 0.5 (Descoberta & Dúvidas):** lê histórias no Jira (MCP), documentos/OpenAPI, prompt ou repositórios de código em paralelo e faz perguntas caso haja ambiguidades.
+2. **Gate 1 (`GO / NO-GO`):** apresenta o Plano de Execução do Swarm e aguarda sua aprovação.
+3. **Fase 2 (Swarm Paralelo de Design):** workers paralelos sem colisão de arquivos geram casos de teste, edge cases, análises de cobertura/regressão, test plans e rascunhos em `./output/`.
+4. **Gate 2 (`GO / NO-GO`):** apresenta o Manifesto de Execução & Alterações (arquivos a criar/editar, comandos/browsers/ambientes e ações externas) e aguarda sua aprovação antes de executar automações ou alterar repositórios.
+5. **Fase 3 (Execução Paralela & Consolidação):** executa os fluxos aprovados em paralelo, realiza triagem (`root-cause-analysis` + `bug-reporting`) se houver falhas e consolida os resultados (`test-reports`).
+
+### Como iniciar a Interface TUI
+
+```bash
+# Se ainda não tiver o ambiente virtual da TUI configurado:
+python3 -m venv .venv
+.venv/bin/pip install textual pytest
+
+# Iniciar a interface TUI:
+./qa-tui
+```
+
+### Principais recursos da TUI
+
+- **Contexto Híbrido (`F1`):** formulário estruturado (Backend CLI, Ambiente, Stack, Modo, Jira Key/Sprint, Repositório Alvo, Doc/OpenAPI, URL, Modelo, Prompt) + chat com comandos `/slash` (`/jira`, `/repo`, `/doc`, `/url`, `/env`, `/stack`, `/backend`, `/mode`, `/attach`, `/start`, `/go`, `/nogo`, `/revise`, `/clear`, `/help`).
+- **Monitoramento do Swarm (`F2`):** tabela ao vivo dos workers/subagentes e stream de chamadas de ferramentas.
+- **Revisão, Diffs & Aprovações (`F3`):** visualizador de diffs Git e arquivos em `./output/` e `./Artifacts/`, preview em Markdown/código, abertura no editor externo (`F9`), caixa de revisão (`F7`) e botões/atalhos `GO` (`F6`) e `NO-GO` (`F8`).
+- **Histórico & Skills (`F4`):** retomada de sessões salvas em `.qa-tui/sessions/` e leitura das 14 skills disponíveis.
+
+### Testes da TUI
+
+```bash
+.venv/bin/python -m pytest -v tests/test_tui.py
+```
+
+📘 **Guia completo passo a passo:** consulte [docs/USAGE_GUIDE.md](./docs/USAGE_GUIDE.md).
