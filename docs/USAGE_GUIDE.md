@@ -1,6 +1,6 @@
-# Guia Completo de Uso — QA Consultant Swarm & Interface TUI
+# Guia Completo de Uso — QA Consultant Swarm & Interface Electron
 
-Este guia descreve como operar o **QA Consultant Agent** no modo **Agent Swarm** (com dois gates de aprovação `GO / NO-GO`) tanto diretamente via CLI de agente (`agy`, `opencode`, `claude`, `gemini`) quanto através da interface visual de terminal **TUI (`./qa-tui`)**.
+Este guia descreve como operar o **QA Consultant Agent** no modo **Agent Swarm** (com dois gates de aprovação `GO / NO-GO`) tanto diretamente via CLI de agente (`agy`, `opencode`, `claude`, `gemini`) quanto através da interface desktop **Electron (`./qa-tui`)**.
 
 ---
 
@@ -28,20 +28,19 @@ O coordenador definido em [`Agent/qa-consultant.md`](../Agent/qa-consultant.md) 
 
 ---
 
-## 2. Instalação e Execução da Interface TUI
+## 2. Instalação e Execução da Interface Electron
 
 ### 2.1 Pré-requisitos
 
-- Python 3.10+ (validado em Python 3.14)
+- Node.js 18+
 - Ao menos um CLI de agente instalado no `PATH`: `agy` (Antigravity, padrão), `opencode`, `claude` ou `gemini`
-- Dependências da TUI instaladas em `.venv` (caso ainda não existam):
+- Dependências Node.js/Electron instaladas na raiz do repositório:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install textual pytest
+npm install
 ```
 
-### 2.2 Iniciar a TUI
+### 2.2 Iniciar a Interface Electron
 
 Na raiz do repositório:
 
@@ -49,15 +48,15 @@ Na raiz do repositório:
 ./qa-tui
 ```
 
-Ou diretamente via módulo Python:
+Ou diretamente via npm:
 
 ```bash
-.venv/bin/python -m tui
+npm start
 ```
 
 ---
 
-## 3. Usando a Interface TUI Passo a Passo
+## 3. Usando a Interface Passo a Passo
 
 ### Aba 1 — Contexto & Chat (`F1`)
 
@@ -150,10 +149,10 @@ Você também pode usar o agente diretamente pelo `agy`, `opencode`, `claude` ou
 
 ---
 
-## 6. Testes da TUI
+## 6. Testes da Interface e Core
 
-Para validar os componentes da TUI (parser `/slash`, adaptadores de CLI, detector de fases, coleta de diffs, persistência de sessão e smoke test Textual):
+Para validar os componentes da interface Electron (parser `/slash`, adaptadores de CLI, detector de fases, coleta lazy de diffs, persistência de sessão e catálogo de skills):
 
 ```bash
-.venv/bin/python -m pytest -v tests/test_tui.py
+npm test
 ```

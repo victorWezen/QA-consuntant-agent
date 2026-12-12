@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA Consultant Swarm</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Header & Status Bar -->
+    <header id="top-bar">
+      <div class="brand">
+        <span id="activity-dot" class="activity-dot" title="Status de execução"></span>
+        <div>
+          <div class="brand-title">QA Consultant Swarm</div>
+          <div class="brand-sub">Two-Gate Parallel QA Orchestrator</div>
+        </div>
+      </div>
+
+      <div id="status-pills">
+        <span id="pill-phase" class="pill pill-phase">Fase: IDLE</span>
+        <span id="pill-backend" class="pill">Backend: agy</span>
+        <span id="pill-workers" class="pill">Workers: 0/0</span>
+        <span id="pill-files" class="pill">Arquivos: 0</span>
+        <span id="pill-session" class="pill mono">Sessão: nova</span>
+      </div>
+
+      <nav id="main-tabs-nav" role="tablist">
+        <button class="tab-btn active" data-tab="tab-context" title="F1">1. Contexto &amp; Chat <kbd>F1</kbd></button>
+        <button class="tab-btn" data-tab="tab-monitor" title="F2">2. Monitor Swarm <kbd>F2</kbd></button>
+        <button class="tab-btn" data-tab="tab-review" title="F3">3. Revisão &amp; Gates <kbd>F3</kbd></button>
+        <button class="tab-btn" data-tab="tab-history" title="F4">4. Histórico &amp; Skills <kbd>F4</kbd></button>
+      </nav>
+    </header>
+
+    <!-- Swarm Phase Progress Bar -->
+    <section id="phase-progress-bar-wrap" class="phase-progress-wrap" aria-label="Progresso da Fase do Swarm">
+      <div class="progress-header-row">
+        <div class="progress-title-group">
+          <span id="progress-phase-label" class="progress-phase-label">IDLE</span>
+          <span id="progress-activity-label" class="progress-activity-label">Pronto para iniciar o Swarm</span>
+        </div>
+        <div class="progress-metrics-group mono">
+          <span id="progress-workers-count" class="progress-metric">0/0 workers</span>
+          <span id="progress-elapsed" class="progress-metric">0.0s</span>
+          <span id="progress-percent" class="progress-percent">0%</span>
+        </div>
+      </div>
+      <div
+        id="progress-track"
+        class="progress-track"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      <div id="phase-stepper" class="phase-stepper"></div>
+    </section>
+
+    <!-- Main Tab Panels -->
+    <main id="tab-panels">
+      <!-- TAB 1: CONTEXT & CHAT -->
+      <section id="tab-context" class="tab-panel active">
+        <div class="context-card">
+          <div class="context-card-header" id="toggle-context-btn" role="button" tabindex="0">
+            <span>⚙ Contexto do Swarm (sincronizado com comandos <code>/slash</code>)</span>
+            <span id="context-chevron">▾ Recolher</span>
+          </div>
+
+          <div id="context-form-body">
+            <div class="form-grid-4">
+              <label class="field">
+                <span>Backend CLI</span>
+                <select id="sel-backend">
+                  <option value="agy">Antigravity (agy)</option>
+                  <option value="opencode">OpenCode (opencode)</option>
+                  <option value="claude">Claude Code (claude)</option>
+                  <option value="gemini">Gemini CLI (gemini)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Ambiente</span>
+                <select id="sel-env">
+                  <option value="local">local</option>
+                  <option value="staging">staging</option>
+                  <option value="production">production</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Stack de Automação</span>
+                <select id="sel-stack">
+                  <option value="auto">Automática (Coordenador decide)</option>
+                  <option value="playwright-ts">Playwright TypeScript</option>
+                  <option value="robot-framework">Robot Framework + Playwright</option>
+                  <option value="maestro">Maestro Mobile</option>
+                  <option value="docs-only">Somente Docs / Casos</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Modo</span>
+                <select id="sel-mode">
+                  <option value="accept-edits">accept-edits</option>
+                  <option value="plan">plan</option>
+                  <option value="auto">auto</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-grid-5">
+              <label class="field">
+                <span>Jira Key / Sprint</span>
+                <input id="inp-jira" type="text" placeholder="Ex: PROJ-123 ou Sprint 42" />
+              </label>
+
+              <label class="field">
+                <span>Repositório Alvo</span>
+                <div class="input-with-btn">
+                  <input id="inp-repo" type="text" placeholder="Ex: /home/user/projeto" />
+                  <button id="btn-pick-repo" class="icon-btn" type="button" title="Selecionar pasta">📁</button>
+                </div>
+              </label>
+
+              <label class="field">
+                <span>Documento / OpenAPI</span>
+                <div class="input-with-btn">
+                  <input id="inp-doc" type="text" placeholder="Ex: docs/spec.md" />
+                  <button id="btn-pick-doc" class="icon-btn" type="button" title="Selecionar arquivo">📄</button>
+                </div>
+              </label>
+
+              <label class="field">
+                <span>URL Alvo</span>
+                <input id="inp-url" type="text" placeholder="Ex: http://localhost:3000" />
+              </label>
+
+              <label class="field">
+                <span>Modelo (opcional)</span>
+                <input id="inp-model" type="text" placeholder="padrão do CLI" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Objetivo / Prompt Inicial</span>
+              <textarea id="prompt-box" rows="2" placeholder="Descreva o que deseja testar, analisar ou automatizar..."></textarea>
+            </label>
+
+            <div class="action-bar">
+              <button id="btn-start-swarm" class="btn btn-success" type="button">▶ Iniciar Swarm</button>
+              <button id="btn-stop-swarm" class="btn btn-danger" type="button" disabled>■ Parar Execução</button>
+              <button id="btn-new-session" class="btn btn-ghost" type="button">Nova Sessão</button>
+              <button id="btn-help" class="btn btn-ghost" type="button">Ajuda /slash</button>
+              <span id="attachments-badge" class="attachments-badge hidden"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+        <div class="chat-composer-wrap">
+          <div id="slash-autocomplete" class="slash-autocomplete hidden" role="listbox"></div>
+          <div class="chat-input-row">
+            <input
+              id="chat-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Digite uma resposta, feedback ou comando (/jira, /repo, /doc, /url, /env, /stack, /go, /nogo, /revise, /help)..."
+            />
+            <button id="btn-send-chat" class="btn btn-primary" type="button">Enviar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MONITOR SWARM -->
+      <section id="tab-monitor" class="tab-panel">
+        <div class="monitor-header">
+          <div class="monitor-stats">
+            <span id="mon-stat-running" class="pill">Em execução: 0</span>
+            <span id="mon-stat-done" class="pill">Concluídos: 0</span>
+            <span id="mon-stat-failed" class="pill">Falhas: 0</span>
+          </div>
+          <div class="monitor-controls">
+            <input id="events-filter" type="text" placeholder="Filtrar eventos/ferramentas..." />
+            <button id="btn-clear-events" class="btn btn-ghost" type="button">Limpar Log</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="workers-table">
+            <thead>
+              <tr>
+                <th>Worker</th>
+                <th>Fase</th>
+                <th>Squad</th>
+                <th>Skill</th>
+                <th>Status</th>
+                <th>Início</th>
+                <th>Duração</th>
+                <th>Arquivo / Detalhe</th>
+              </tr>
+            </thead>
+            <tbody id="workers-tbody">
+              <tr id="workers-empty-row">
+                <td colspan="8" class="empty-cell">Nenhum worker registrado ainda. Inicie o Swarm na aba 1.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="swarm-events-log" class="events-log"></div>
+      </section>
+
+      <!-- TAB 3: REVIEW, DIFFS & GATES -->
+      <section id="tab-review" class="tab-panel">
+        <div id="gate-banner" class="gate-banner">
+          Nenhum Gate pendente no momento. Inicie o Swarm na aba 1 ou atualize os diffs (F5).
+        </div>
+
+        <div class="gate-actions">
+          <button id="btn-go" class="btn btn-success" type="button">✔ GO (Aprovar) <kbd>F6</kbd></button>
+          <button id="btn-revise" class="btn btn-warning" type="button">✎ Solicitar Revisão <kbd>F7</kbd></button>
+          <button id="btn-nogo" class="btn btn-danger" type="button">✖ NO-GO (Rejeitar) <kbd>F8</kbd></button>
+          <button id="btn-open-editor" class="btn btn-ghost" type="button">📝 Editor Externo <kbd>F9</kbd></button>
+          <button id="btn-refresh-diffs" class="btn btn-ghost" type="button">↻ Atualizar Diffs <kbd>F5</kbd></button>
+        </div>
+
+        <div class="review-split">
+          <aside class="files-pane">
+            <div class="pane-header">
+              <span>Arquivos Alterados / Gerados</span>
+              <span id="files-count-badge" class="badge">0</span>
+            </div>
+            <input id="files-filter" class="pane-filter" type="text" placeholder="Filtrar caminho..." />
+            <ul id="changed-files-list" class="file-list"></ul>
+          </aside>
+
+          <section class="viewer-pane">
+            <div class="subtabs-bar">
+              <button class="subtab-btn active" data-subtab="subtab-diff" type="button">Diff Unificado</button>
+              <button class="subtab-btn" data-subtab="subtab-preview" type="button">Preview Arquivo</button>
+              <button class="subtab-btn" data-subtab="subtab-gate-text" type="button">Texto do Gate / Plano</button>
+              <span id="selected-file-label" class="selected-file-label mono"></span>
+            </div>
+
+            <div id="subtab-diff" class="subtab-panel active">
+              <div id="diff-container" class="diff-container">
+                <div class="empty-state">Nenhuma alteração ou artefato detectado ainda.</div>
+              </div>
+            </div>
+
+            <div id="subtab-preview" class="subtab-panel">
+              <div id="file-preview-container" class="markdown-body">
+                <p class="muted">Nenhum arquivo selecionado.</p>
+              </div>
+            </div>
+
+            <div id="subtab-gate-text" class="subtab-panel">
+              <div id="gate-markdown-container" class="markdown-body">
+                <p class="muted">Aguardando plano ou manifesto do Gate 1 / Gate 2...</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="revision-row">
+          <input
+            id="revision-input"
+            type="text"
+            placeholder="Descreva ajustes/revisões desejadas (ex.: 'Troque para Robot Framework e inclua teste de erro 429')..."
+          />
+          <button id="btn-send-revision" class="btn btn-warning" type="button">Enviar Revisão</button>
+        </div>
+      </section>
+
+      <!-- TAB 4: HISTORY & SKILLS -->
+      <section id="tab-history" class="tab-panel">
+        <div class="history-split">
+          <aside class="sessions-pane">
+            <div class="pane-header">
+              <span>Sessões Salvas (.qa-tui/sessions)</span>
+            </div>
+            <input id="sessions-filter" class="pane-filter" type="text" placeholder="Buscar sessão..." />
+            <ul id="sessions-list" class="session-list"></ul>
+            <div class="pane-footer">
+              <button id="btn-load-session" class="btn btn-primary" type="button">Carregar Selecionada</button>
+              <button id="btn-delete-session" class="btn btn-danger" type="button">Excluir</button>
+            </div>
+          </aside>
+
+          <section class="skills-pane">
+            <div class="skills-toolbar">
+              <label class="field inline-field">
+                <span>Catálogo de Skills Disponíveis</span>
+                <select id="sel-skill"></select>
+              </label>
+            </div>
+            <div id="skill-preview-container" class="markdown-body skill-preview">
+              <p class="muted">Selecione uma skill para ler seu SKILL.md.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../node_modules/marked/lib/marked.umd.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>

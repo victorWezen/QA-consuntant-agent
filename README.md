@@ -74,16 +74,13 @@ Ensure the following browsers are installed on your machine:
 │   └── qa-swarm-workflow.md         ← Full Swarm runbook, templates & adapters
 ├── docs/
 │   └── USAGE_GUIDE.md               ← Complete Swarm & TUI usage guide
-├── tui/                             ← Interactive Textual TUI package
-│   ├── app.py
-│   ├── backends.py                  ← agy / opencode / claude / gemini adapters
-│   ├── models.py
-│   ├── slash_commands.py
-│   ├── storage.py
-│   ├── styles.tcss
-│   └── workspace_inspector.py       ← Git diffs, ./output previews & external editor
+├── electron/                        ← Desktop Electron UI & Node.js Swarm engine
+│   ├── main.js                      ← Electron main process & IPC streaming
+│   ├── preload.js                   ← Secure contextBridge API
+│   ├── core/                        ← Async adapters, slash parser, git inspector, storage
+│   └── renderer/                    ← Fast DOM renderer (HTML/CSS/JS + Markdown)
 ├── tests/
-│   └── test_tui.py                  ← Automated TUI test suite (pytest)
+│   └── electron/                    ← Automated Electron & core test suite (node --test)
 ├── skills/                          ← 13 specialized QA skills
 │   ├── playwright-frontend-testing/
 │   ├── playwright-backend-testing/
@@ -91,7 +88,7 @@ Ensure the following browsers are installed on your machine:
 │   └── ... (other skills)
 ├── Artifacts/                       ← Robot Framework execution outputs
 ├── output/                          ← Generated Markdown QA deliverables (gitignored)
-├── qa-tui                           ← TUI launcher script
+├── qa-tui                           ← Electron desktop launcher script
 ├── mcp.json                         ← (legacy, not used by OpenCode V2)
 └── README.md                        ← this file
 ```
@@ -249,7 +246,7 @@ All test reports and logs are saved to:
 
 ---
 
-## 13. Agent Swarm & Interface TUI (`./qa-tui`)
+## 13. Agent Swarm & Interface Desktop Electron (`./qa-tui`)
 
 O agente foi adaptado para operar no modelo **QA Agent Swarm** multiplataforma (compatível com **Antigravity `agy`**, **OpenCode**, **Claude Code** e **Gemini CLI**), cobrindo todas as **13 skills** em `skills/` organizadas em 4 squads paralelos com **2 gates obrigatórios de aprovação (`GO / NO-GO`)**:
 
@@ -259,28 +256,29 @@ O agente foi adaptado para operar no modelo **QA Agent Swarm** multiplataforma (
 4. **Gate 2 (`GO / NO-GO`):** apresenta o Manifesto de Execução & Alterações (arquivos a criar/editar, comandos/browsers/ambientes e ações externas) e aguarda sua aprovação antes de executar automações ou alterar repositórios.
 5. **Fase 3 (Execução Paralela & Consolidação):** executa os fluxos aprovados em paralelo, realiza triagem (`root-cause-analysis` + `bug-reporting`) se houver falhas e consolida os resultados (`test-reports`).
 
-### Como iniciar a Interface TUI
+### Como iniciar a Interface Electron
 
 ```bash
-# Se ainda não tiver o ambiente virtual da TUI configurado:
-python3 -m venv .venv
-.venv/bin/pip install textual pytest
+# Instalar dependências (primeira vez):
+npm install
 
-# Iniciar a interface TUI:
+# Iniciar a interface Electron:
 ./qa-tui
+# ou:
+npm start
 ```
 
-### Principais recursos da TUI
+### Principais recursos da Interface Electron
 
-- **Contexto Híbrido (`F1`):** formulário estruturado (Backend CLI, Ambiente, Stack, Modo, Jira Key/Sprint, Repositório Alvo, Doc/OpenAPI, URL, Modelo, Prompt) + chat com comandos `/slash` (`/jira`, `/repo`, `/doc`, `/url`, `/env`, `/stack`, `/backend`, `/mode`, `/attach`, `/start`, `/go`, `/nogo`, `/revise`, `/clear`, `/help`).
-- **Monitoramento do Swarm (`F2`):** tabela ao vivo dos workers/subagentes e stream de chamadas de ferramentas.
-- **Revisão, Diffs & Aprovações (`F3`):** visualizador de diffs Git e arquivos em `./output/` e `./Artifacts/`, preview em Markdown/código, abertura no editor externo (`F9`), caixa de revisão (`F7`) e botões/atalhos `GO` (`F6`) e `NO-GO` (`F8`).
+- **Contexto Híbrido (`F1`):** formulário estruturado (Backend CLI, Ambiente, Stack, Modo, Jira Key/Sprint, Repositório Alvo com seletor de pasta, Doc/OpenAPI com seletor de arquivo, URL, Modelo, Prompt) + chat com comandos `/slash` e autocompletar (`/jira`, `/repo`, `/doc`, `/url`, `/env`, `/stack`, `/backend`, `/mode`, `/attach`, `/start`, `/go`, `/nogo`, `/revise`, `/clear`, `/help`).
+- **Monitoramento do Swarm (`F2`):** tabela ao vivo dos workers/subagentes (atualização incremental) e stream de chamadas de ferramentas com filtro.
+- **Revisão, Diffs & Aprovações (`F3`):** visualizador rápido sob demanda de diffs Git e arquivos em `./output/` e `./Artifacts/`, preview em Markdown/código, abertura no editor externo (`F9`), caixa de revisão (`F7`) e botões/atalhos `GO` (`F6`) e `NO-GO` (`F8`).
 - **Histórico & Skills (`F4`):** retomada de sessões salvas em `.qa-tui/sessions/` e leitura das 14 skills disponíveis.
 
-### Testes da TUI
+### Testes da Interface e Módulos Core
 
 ```bash
-.venv/bin/python -m pytest -v tests/test_tui.py
+npm test
 ```
 
 📘 **Guia completo passo a passo:** consulte [docs/USAGE_GUIDE.md](./docs/USAGE_GUIDE.md).

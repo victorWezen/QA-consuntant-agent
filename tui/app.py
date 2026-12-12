@@ -25,6 +25,7 @@ from textual.widgets import (
     ListItem,
     ListView,
     Markdown,
+    ProgressBar,
     RichLog,
     Select,
     Static,
@@ -40,23 +41,28 @@ from .backends import (
     get_adapter,
     stream_backend_turn,
 )
-from .models import ArtifactChange, ChatMessage, ContextSpec, PhaseName, SessionRecord, WorkerInfo, utc_now_iso
+from .models import (
+    ArtifactChange,
+    ChatMessage,
+    ContextSpec,
+    PHASE_LABELS,
+    PHASE_SHORT_LABELS,
+    PhaseName,
+    SessionRecord,
+    WorkerInfo,
+    utc_now_iso,
+)
+from .progress import (
+    ProgressSnapshot,
+    StageState,
+    advance_progress_tracker,
+    build_progress_snapshot,
+    create_progress_tracker,
+)
 from .slash_commands import HELP_TEXT, parse_slash_command
 from .storage import SessionStore
 from .workspace_inspector import collect_changes, is_terminal_editor, resolve_editor_command
-
-PHASE_LABELS: dict[PhaseName, str] = {
-    "idle": "IDLE",
-    "discovery": "FASE 0 · DESCOBERTA",
-    "clarification": "FASE 0.5 · DÚVIDAS",
-    "gate1": "GATE 1 · PLANO (GO/NO-GO)",
-    "phase2": "FASE 2 · SWARM DESIGN",
-    "gate2": "GATE 2 · EXECUÇÃO (GO/NO-GO)",
-    "phase3": "FASE 3 · SWARM EXECUÇÃO",
-    "done": "CONCLUÍDO",
-    "error": "ERRO",
-}
-
+import re
 
 class QASwarmApp(App[None]):
     """Interactive TUI for orchestrating, monitoring, and reviewing the QA Swarm."""
@@ -91,6 +97,8 @@ class QASwarmApp(App[None]):
         self._syncing_form = False
         self._last_gate_text = ""
         self._skill_paths: dict[str, Path] = {}
+        self.progress_tracker: ProgressTracker | None = None
+        self.progress_snapshot: ProgressSnapshot | None = None
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
@@ -100,6 +108,10 @@ class QASwarmApp(App[None]):
             yield Static("Workers: 0", id="pill-workers", classes="status-pill")
             yield Static("Arquivos: 0", id="pill-files", classes="status-pill")
             yield Static("Sessão: nova", id="pill-session", classes="status-pill")
+
+        with Container(id="progress-container"):
+            yield ProgressBar(id="progress-bar", total=100, show_eta=False)
+            yield Static("Pronto para iniciar o Swarm", id="progress-activity")
 
         with TabbedContent(id="main-tabs"):
             with TabPane("1. Contexto & Chat", id="tab-context"):
@@ -228,6 +240,8 @@ class QASwarmApp(App[None]):
         self._load_skills_catalog()
         self._refresh_sessions_list()
         self._refresh_changes()
+        self._init_progress()
+        self._refresh_progress_ui()
         self._log_chat("system", "QA Swarm TUI pronta. Preencha o contexto acima ou use comandos `/slash` (`/help` para ajuda).")
         self._update_status_bar()
 
@@ -420,12 +434,16 @@ class QASwarmApp(App[None]):
         if lv.index >= len(sessions):
             return
         self.session = sessions[lv.index]
+        self._reconstruct_session_monitor_data(self.session)
+        self._rebuild_workers_from_session()
         self._push_ctx_to_form()
         chat_log = self.query_one("#chat-log", RichLog)
         chat_log.clear()
         for msg in self.session.messages:
             self._write_chat_line(msg.role, msg.content)
         self._refresh_changes()
+        self._init_progress()
+        self._refresh_progress_ui()
         self._update_status_bar()
         self.action_switch_tab("tab-context")
 
@@ -562,6 +580,8 @@ class QASwarmApp(App[None]):
         collected_text: list[str] = []
 
         try:
+            self.progress_tracker = create_progress_tracker(self.session.phase)
+            active_turn = True
             async for ev in stream_backend_turn(
                 adapter=adapter,
                 prompt=prompt,
@@ -593,6 +613,59 @@ class QASwarmApp(App[None]):
                             w.ended_at = utc_now_iso()
                     self._rebuild_workers_table()
 
+                # Avança o progress tracker com o evento recebido e popula workers/events da sessão.
+                advance_progress_tracker(self.progress_tracker, ev, list(self.session.workers))
+                self.progress_snapshot = build_progress_snapshot(
+                    phase=self.session.phase,
+                    tracker=self.progress_tracker,
+                    workers=list(self.session.workers),
+                    active_turn=active_turn,
+                )
+                self._refresh_progress_ui()
+
+                if ev.kind == "subagent":
+                    self.session.events.append(
+                        {
+                            "kind": "subagent",
+                            "text": ev.text,
+                            "timestamp": utc_now_iso(),
+                            "worker_id": ev.worker_id,
+                            "worker_role": ev.worker_role,
+                            "worker_skill": ev.worker_skill,
+                            "worker_status": ev.worker_status,
+                        }
+                    )
+                    # Sincroniza worker na sessão para persistência/reconstrução posterior.
+                    wid = ev.worker_id or f"w-{len(self.session.workers) + 1}"
+                    existing = next((w for w in self.session.workers if w.worker_id == wid), None)
+                    wi = WorkerInfo(
+                        worker_id=wid,
+                        role=ev.worker_role or wid,
+                        squad="Swarm",
+                        skill=ev.worker_skill,
+                        status=ev.worker_status or "running",
+                        phase=self.session.phase,
+                        detail=ev.tool_name,
+                        output_file=ev.output_file,
+                        duration_seconds=ev.duration_seconds,
+                    )
+                    if existing:
+                        idx = self.session.workers.index(existing)
+                        self.session.workers[idx] = wi
+                    else:
+                        self.session.workers.append(wi)
+                elif ev.kind == "tool_call":
+                    self.session.events.append(
+                        {
+                            "kind": "tool_call",
+                            "text": ev.text,
+                            "timestamp": utc_now_iso(),
+                            "tool_name": ev.tool_name,
+                            "output_file": ev.output_file,
+                            "duration_seconds": ev.duration_seconds,
+                        }
+                    )
+
             full_reply = "\n".join(collected_text).strip()
             if full_reply:
                 self._log_chat("coordinator", full_reply)
@@ -610,8 +683,17 @@ class QASwarmApp(App[None]):
             self._refresh_changes()
             self._update_gate_banner()
             self._update_status_bar()
+            # Persiste workers e eventos coletados na sessão (serializados em to_dict).
             self.store.save(self.session)
             self._refresh_sessions_list()
+            # Snapshot final do progresso (não ativo).
+            self.progress_snapshot = build_progress_snapshot(
+                phase=self.session.phase,
+                tracker=self.progress_tracker,
+                workers=list(self.session.workers),
+                active_turn=False,
+            )
+            self._refresh_progress_ui()
 
     # ------------------------------------------------------------------
     # Workers, Changes & Visual Updates
@@ -739,6 +821,269 @@ class QASwarmApp(App[None]):
         for rec in self.store.list_sessions():
             label = f"{rec.session_id} | {rec.backend} | {rec.phase} | {rec.context.jira_key or rec.context.repo_path or 'prompt'}"
             lv.append(ListItem(Label(label)))
+
+    # ------------------------------------------------------------------
+    # Progress tracking (barra de progresso por fase)
+    # ------------------------------------------------------------------
+
+    def _init_progress(self) -> None:
+        self.progress_tracker = create_progress_tracker(self.session.phase)
+        self.progress_snapshot = build_progress_snapshot(
+            phase=self.session.phase,
+            tracker=self.progress_tracker,
+            workers=list(self.session.workers),
+            active_turn=False,
+        )
+
+    def _refresh_progress_ui(self) -> None:
+        if not self.progress_snapshot:
+            return
+        try:
+            bar = self.query_one("#progress-bar", ProgressBar)
+            bar.progress = self.progress_snapshot.percent
+        except Exception:
+            pass
+        try:
+            activity = self.query_one("#progress-activity", Static)
+            status = self.progress_snapshot.status
+            label = self.progress_snapshot.label
+            pct = self.progress_snapshot.percent
+            activity.update(f"{label} · {pct}% · {self.progress_snapshot.activity}")
+        except Exception:
+            pass
+
+    def _rebuild_workers_from_session(self) -> None:
+        """Popular a tabela de workers a partir da sessão corrente (ex.: sessão carregada)."""
+        self.swarm_workers.clear()
+        for w in self.session.workers:
+            wid = w.worker_id or f"w-{len(self.swarm_workers) + 1}"
+            self.swarm_workers[wid] = w
+        self._rebuild_workers_table()
+        self._update_status_bar()
+        self.progress_snapshot = build_progress_snapshot(
+            phase=self.session.phase,
+            tracker=self.progress_tracker,
+            workers=list(self.session.workers),
+            active_turn=(self.active_task is not None and not self.active_task.done()),
+        )
+        self._refresh_progress_ui()
+
+    def _reconstruct_session_monitor_data(self, session: SessionRecord) -> None:
+        """Extrai workers e eventos a partir do histórico de mensagens do coordinator.
+
+        Equivalente a ``reconstructSessionMonitorData`` da implementação Electron,
+        para que sessões legadas (como ``ses_d944``) exibam workers no Monitor Swarm
+        mesmo não tendo sido gravadas com eventos estruturados.
+        """
+        workers: list[WorkerInfo] = []
+        events: list[dict] = []
+        worker_map: dict[str, WorkerInfo] = {}
+
+        messages = list(session.messages or [])
+        for msg in messages:
+            if not msg or msg.role != "coordinator":
+                continue
+            text = str(msg.content or "")
+            lower = text.lower()
+            ts = msg.timestamp or session.updated_at or utc_now_iso()
+
+            if re.search(r"fase\s*3|execu[cç][aã]o\s+e\s+consolida", lower):
+                msg_phase = "phase3"
+            elif re.search(r"fase\s*2|manifesto de execu", lower):
+                msg_phase = "phase2"
+            elif re.search(r"fase\s*0|descoberta|plano de execu", lower):
+                msg_phase = "discovery"
+            elif re.search(r"gate\s*1", lower):
+                msg_phase = "gate1"
+            elif re.search(r"gate\s*2", lower):
+                msg_phase = "gate2"
+            else:
+                msg_phase = "discovery"
+
+            # Entrada do coordinator por fase
+            coord_id = f"coord-{msg_phase}"
+            if coord_id not in worker_map:
+                coord = WorkerInfo(
+                    worker_id=coord_id,
+                    role=f"Coordinator ({PHASE_SHORT_LABELS.get(msg_phase, msg_phase)})",
+                    squad="Coordinator",
+                    skill="qa-swarm-orchestrator",
+                    phase=msg_phase,
+                    status="done",
+                    started_at=ts,
+                    ended_at=ts,
+                    detail="Sessão reconstruída do histórico",
+                    output_file="",
+                    is_coordinator=True,
+                )
+                worker_map[coord_id] = coord
+                workers.append(coord)
+
+            # Parse da tabela topológica do Gate 1:
+            # | Worker A (Squad 1) | `skill` | Escopo | Tipo | `output` |
+            for line in text.splitlines():
+                if not line.strip().startswith("|"):
+                    continue
+                cols = [c.strip() for c in line.split("|") if c.strip()]
+                if (
+                    len(cols) >= 2
+                    and re.search(r"worker", cols[0], re.IGNORECASE)
+                    and not re.search(r"^worker(?:\s*/\s*squad)?$", cols[0], re.IGNORECASE)
+                    and not re.search(r"^:?-+:?$", cols[0])
+                ):
+                    role_name = cols[0].replace("`", "")
+                    raw_skill = cols[1].replace("`", "").strip()
+                    skill_match = re.search(r"([a-z0-9-]+-[a-z0-9-]+)", raw_skill, re.IGNORECASE)
+                    skill = skill_match.group(1) if skill_match else "-"
+                    output = cols[-1].replace("`", "").replace("./", "")
+                    wid = "hist-" + re.sub(r"[^a-z0-9]+", "-", role_name.lower())
+                    existing = next(
+                        (
+                            w for w in workers
+                            if not w.is_coordinator and w.phase == "phase2" and w.skill == skill
+                        ),
+                        None,
+                    )
+                    if existing:
+                        existing.role = role_name
+                        existing.squad = self._infer_squad_from_skill(skill, role_name)
+                        if len(cols) > 2:
+                            existing.detail = cols[2][:60]
+                        if not existing.output_file and "/" in output:
+                            existing.output_file = output
+                    elif wid not in worker_map:
+                        w = WorkerInfo(
+                            worker_id=wid,
+                            role=role_name,
+                            squad=self._infer_squad_from_skill(skill, role_name),
+                            skill=skill,
+                            phase="phase2",
+                            status="done",
+                            started_at=ts,
+                            ended_at=ts,
+                            detail=cols[2][:60] if len(cols) > 2 else "Design Swarm",
+                            output_file=output if "/" in output else "",
+                            is_coordinator=False,
+                        )
+                        worker_map[wid] = w
+                        workers.append(w)
+
+            # Parse de deliverables em phase2/phase3 (caminhos em `output/...`)
+            if msg_phase in ("phase2", "phase3"):
+                for m in re.finditer(r"`((?:\./)?(?:output|tests|Artifacts)/[^\`\s)]+)`", text):
+                    file_path = m.group(1).replace("./", "")
+                    skill = self._infer_skill_from_output_path(file_path)
+                    existing = next(
+                        (
+                            w for w in workers
+                            if not w.is_coordinator and w.phase == msg_phase and skill and w.skill == skill
+                        ),
+                        None,
+                    )
+                    if existing:
+                        if not existing.output_file:
+                            existing.output_file = file_path
+                        continue
+                    wid = f"hist-{msg_phase}-{skill or self._path_slug(file_path)}"
+                    if wid not in worker_map:
+                        w = WorkerInfo(
+                            worker_id=wid,
+                            role=f"Worker · {skill}" if skill else f"Worker · {file_path.split('/')[-1]}",
+                            squad=self._infer_squad_from_skill(skill, file_path),
+                            skill=skill or "-",
+                            phase=msg_phase,
+                            status="done",
+                            started_at=ts,
+                            ended_at=ts,
+                            detail="Execução / Consolidação" if msg_phase == "phase3" else "Design / Análise",
+                            output_file=file_path,
+                            is_coordinator=False,
+                        )
+                        worker_map[wid] = w
+                        workers.append(w)
+
+            events.append(
+                {
+                    "kind": "subagent",
+                    "text": f"[Histórico] {PHASE_LABELS.get(msg_phase, msg_phase)} registrada",
+                    "timestamp": ts,
+                }
+            )
+
+        session.workers = workers
+        session.events = events
+
+    @staticmethod
+    def _path_slug(p: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "-", str(p or "item").lower()).strip("-")[:32]
+
+    @staticmethod
+    def _infer_skill_from_output_path(file_path: str) -> str:
+        norm = str(file_path or "").replace("\\", "/").lower()
+        if not norm:
+            return ""
+        if re.search(r"skills/([a-z0-9-]+)/skill\.md$", norm):
+            return re.search(r"skills/([a-z0-9-]+)/skill\.md$", norm).group(1)
+        if "exploratory" in norm or "charter" in norm:
+            return "exploratory-testing"
+        if "edge_case" in norm or "edge-case" in norm:
+            return "edge-case-generation"
+        if "coverage" in norm:
+            return "test-coverage-optimization"
+        if "impact_analysis" in norm or "regression" in norm:
+            return "regression-analysis"
+        if "request_inventory" in norm or "network_capture" in norm or "/api" in norm:
+            return "playwright-backend-testing"
+        if "output/test-plan/" in norm or "test plan" in norm:
+            return "test-planning"
+        if "output/bug-reports/rca" in norm or "rca_" in norm:
+            return "root-cause-analysis"
+        if "output/bug-reports/" in norm:
+            return "bug-reporting"
+        if "output/test-reports/" in norm or "qa_test_report" in norm:
+            return "test-reports"
+        if "output/test-cases/" in norm:
+            return "test-case-creation"
+        if norm.endswith(".robot"):
+            return "robot-framework-playwright-automation"
+        if norm.endswith(".spec.ts") or norm.endswith(".spec.js"):
+            return "playwright-frontend-testing"
+        if ("maestro" in norm or "flows/" in norm) and norm.endswith(".yaml"):
+            return "maestro-automation"
+        return ""
+
+    @staticmethod
+    def _infer_squad_from_skill(skill: str, hint_text: str = "") -> str:
+        skill_to_squad = {
+            "qa-swarm-orchestrator": "Coordinator",
+            "test-planning": "Squad 1 · Discovery",
+            "regression-analysis": "Squad 1 · Discovery",
+            "exploratory-testing": "Squad 1 · Discovery",
+            "test-coverage-optimization": "Squad 1 · Discovery",
+            "test-case-creation": "Squad 2 · Design",
+            "edge-case-generation": "Squad 2 · Design",
+            "playwright-frontend-testing": "Squad 3 · Automation",
+            "playwright-backend-testing": "Squad 3 · Automation",
+            "robot-framework-playwright-automation": "Squad 3 · Automation",
+            "maestro-automation": "Squad 3 · Automation",
+            "root-cause-analysis": "Squad 4 · Triage & Report",
+            "bug-reporting": "Squad 4 · Triage & Report",
+            "test-reports": "Squad 4 · Triage & Report",
+        }
+        if skill and skill in skill_to_squad:
+            return skill_to_squad[skill]
+        lower = str(hint_text or "").lower()
+        if "coordinator" in lower or "orchestr" in lower:
+            return "Coordinator"
+        if any(k in lower for k in ("explorat", "plan", "regress", "coverage")):
+            return "Squad 1 · Discovery"
+        if any(k in lower for k in ("edge", "case", "design")):
+            return "Squad 2 · Design"
+        if any(k in lower for k in ("playwright", "robot", "maestro", "network", "automation")):
+            return "Squad 3 · Automation"
+        if any(k in lower for k in ("rca", "root-cause", "bug", "report")):
+            return "Squad 4 · Triage & Report"
+        return "Swarm"
 
 
 def main() -> None:

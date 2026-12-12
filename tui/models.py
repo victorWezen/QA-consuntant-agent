@@ -21,6 +21,30 @@ PhaseName = Literal[
 ]
 WorkerStatus = Literal["queued", "running", "done", "failed"]
 
+PHASE_LABELS: dict[str, str] = {
+    "idle": "IDLE",
+    "discovery": "FASE 0 · DESCOBERTA",
+    "clarification": "FASE 0.5 · DÚVIDAS",
+    "gate1": "GATE 1 · PLANO (GO/NO-GO)",
+    "phase2": "FASE 2 · SWARM DESIGN",
+    "gate2": "GATE 2 · EXECUÇÃO (GO/NO-GO)",
+    "phase3": "FASE 3 · SWARM EXECUÇÃO",
+    "done": "CONCLUÍDO",
+    "error": "ERRO",
+}
+
+PHASE_SHORT_LABELS: dict[str, str] = {
+    "idle": "IDLE",
+    "discovery": "Fase 0",
+    "clarification": "Fase 0.5",
+    "gate1": "Gate 1",
+    "phase2": "Fase 2",
+    "gate2": "Gate 2",
+    "phase3": "Fase 3",
+    "done": "Concluído",
+    "error": "Erro",
+}
+
 
 def utc_now_iso() -> str:
     """Return an ISO-8601 UTC timestamp string."""
@@ -73,10 +97,21 @@ class WorkerInfo:
     squad: str = "Swarm"
     skill: str = "-"
     status: WorkerStatus = "running"
+    phase: str = ""
+    is_coordinator: bool = False
+    duration_seconds: float | None = None
     started_at: str = field(default_factory=utc_now_iso)
     ended_at: str = ""
     detail: str = ""
     output_file: str = ""
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "WorkerInfo":
+        valid = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
+        return cls(**valid)
 
 
 @dataclass
@@ -114,6 +149,8 @@ class SessionRecord:
     phase: PhaseName = "idle"
     context: ContextSpec = field(default_factory=ContextSpec)
     messages: list[ChatMessage] = field(default_factory=list)
+    workers: list[WorkerInfo] = field(default_factory=list)
+    events: list[dict] = field(default_factory=list)
     created_at: str = field(default_factory=utc_now_iso)
     updated_at: str = field(default_factory=utc_now_iso)
 
@@ -125,6 +162,8 @@ class SessionRecord:
             "phase": self.phase,
             "context": self.context.to_dict(),
             "messages": [asdict(m) for m in self.messages],
+            "workers": [w.to_dict() for w in self.workers],
+            "events": self.events,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
         }
@@ -138,6 +177,11 @@ class SessionRecord:
             )
             for m in data.get("messages", [])
         ]
+        workers = [
+            WorkerInfo.from_dict(w)
+            for w in data.get("workers", [])
+            if isinstance(w, dict)
+        ]
         return cls(
             session_id=data["session_id"],
             backend=data.get("backend", "agy"),
@@ -145,6 +189,8 @@ class SessionRecord:
             phase=data.get("phase", "idle"),
             context=ctx,
             messages=msgs,
+            workers=workers,
+            events=data.get("events", []),
             created_at=data.get("created_at", utc_now_iso()),
             updated_at=data.get("updated_at", utc_now_iso()),
         )

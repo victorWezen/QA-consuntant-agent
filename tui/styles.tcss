@@ -170,3 +170,25 @@ Screen {
     height: 1fr;
     margin-top: 1;
 }
+
+#progress-container {
+    height: 3;
+    layout: horizontal;
+    padding: 0 1;
+    margin: 0 1;
+    background: $panel;
+    border-bottom: solid $primary-darken-2;
+    align: left middle;
+}
+
+#progress-bar {
+    width: 1fr;
+    margin-right: 1;
+}
+
+#progress-activity {
+    width: auto;
+    color: $text-muted;
+    text-style: italic;
+    padding: 0 1;
+}

@@ -2,12 +2,13 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHON_BIN="${ROOT_DIR}/.venv/bin/python"
+ELECTRON_BIN="${ROOT_DIR}/node_modules/.bin/electron"
 
-if [[ ! -x "${PYTHON_BIN}" ]]; then
-  echo "Erro: .venv não encontrado em ${ROOT_DIR}/.venv. Crie o ambiente e instale textual." >&2
+if [[ ! -x "${ELECTRON_BIN}" ]]; then
+  echo "Dependências Electron não encontradas em ${ROOT_DIR}/node_modules." >&2
+  echo "Execute 'npm install' na raiz do repositório antes de iniciar." >&2
   exit 1
 fi
 
 export QA_SWARM_WORKSPACE="${ROOT_DIR}"
-exec "${PYTHON_BIN}" -m tui "$@"
+exec "${ELECTRON_BIN}" "${ROOT_DIR}" --ozone-platform-hint=auto "$@"
